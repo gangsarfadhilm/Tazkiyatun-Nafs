@@ -17,31 +17,36 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.SelfImprovement
 import androidx.compose.material.icons.rounded.Spa
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.example.R
 import com.example.model.HeartAilment
 import com.example.model.MuhasabahEntry
 import com.example.model.SakinahSession
@@ -52,12 +57,11 @@ import com.example.ui.components.QalbTrendChart
 @Composable
 fun ProgressScreen(
     displayName: String,
-    userEmail: String?,
     profileState: UiState<UserProfile?>,
     entriesState: UiState<List<MuhasabahEntry>>,
     sessionsState: UiState<List<SakinahSession>>,
     onUpdateDailyGoal: (Long) -> Unit,
-    onSignOut: () -> Unit,
+    onUpdateDisplayName: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val profile = (profileState as? UiState.Success)?.data
@@ -78,6 +82,42 @@ fun ProgressScreen(
             .eachCount()
             .entries
             .sortedByDescending { it.value }
+    }
+
+    var showEditNameDialog by remember { mutableStateOf(false) }
+    var draftName by remember(displayName) { mutableStateOf(displayName) }
+
+    if (showEditNameDialog) {
+        AlertDialog(
+            onDismissRequest = { showEditNameDialog = false },
+            title = { Text("Ubah Nama Panggilan") },
+            text = {
+                OutlinedTextField(
+                    value = draftName,
+                    onValueChange = { draftName = it.take(80) },
+                    label = { Text("Nama Panggilan") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showEditNameDialog = false
+                        onUpdateDisplayName(draftName)
+                    }
+                ) {
+                    Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("Simpan")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showEditNameDialog = false }) {
+                    Text("Batal")
+                }
+            }
+        )
     }
 
     Box(
@@ -298,33 +338,34 @@ fun ProgressScreen(
                                     style = MaterialTheme.typography.titleMedium,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
-                                if (!userEmail.isNullOrBlank()) {
-                                    Text(
-                                        text = userEmail,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
+                                Text(
+                                    text = "Tersimpan langsung & privat di perangkat",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             }
                         }
 
                         Spacer(modifier = Modifier.height(14.dp))
 
                         OutlinedButton(
-                            onClick = onSignOut,
+                            onClick = {
+                                draftName = displayName
+                                showEditNameDialog = true
+                            },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(48.dp)
-                                .testTag("sign_out_button"),
+                                .testTag("edit_profile_name_button"),
                             shape = RoundedCornerShape(14.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.AutoMirrored.Rounded.Logout,
+                                imageVector = Icons.Rounded.Edit,
                                 contentDescription = null,
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text(stringResource(R.string.sign_out))
+                            Text("Ubah Nama Panggilan")
                         }
                     }
                 }

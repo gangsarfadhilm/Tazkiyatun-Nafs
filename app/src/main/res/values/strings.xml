@@ -4,9 +4,6 @@
     <string name="nav_muhasabah">Muhasabah</string>
     <string name="nav_therapy">Terapi Hati</string>
     <string name="nav_progress">Progres</string>
-    <string name="sign_in_google">Masuk dengan Google</string>
-    <string name="sign_out">Keluar Akun</string>
     <string name="cd_hero_banner">Ilustrasi halaman pelataran masjid yang tenang saat fajar</string>
-    <string name="cd_auth_illustration">Ilustrasi bulan sabit dan ranting zaitun di atas air tenang</string>
     <string name="cd_back">Kembali</string>
 </resources>

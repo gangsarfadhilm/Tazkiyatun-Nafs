@@ -1,36 +1,24 @@
 package com.example.model
 
-import androidx.annotation.Keep
-import com.google.firebase.Timestamp
-import com.google.firebase.firestore.DocumentId
-import com.google.firebase.firestore.IgnoreExtraProperties
-import com.google.firebase.firestore.ServerTimestamp
-
 sealed interface UiState<out T> {
     data object Loading : UiState<Nothing>
     data class Success<T>(val data: T) : UiState<T>
     data class Error(val message: String) : UiState<Nothing>
 }
 
-@Keep
-@IgnoreExtraProperties
 data class UserProfile(
-    @DocumentId val id: String = "",
-    val userId: String = "",
-    val displayName: String = "",
+    val id: String = "local_user",
+    val displayName: String = "Sahabat Tazkiyah",
     val dailyGoalCount: Long = 5L,
     val currentStreak: Long = 0L,
     val longestStreak: Long = 0L,
     val lastCheckInDate: String = "",
-    @ServerTimestamp val createdAt: Timestamp? = null,
-    @ServerTimestamp val updatedAt: Timestamp? = null
+    val createdAtMillis: Long = 0L,
+    val updatedAtMillis: Long = 0L
 )
 
-@Keep
-@IgnoreExtraProperties
 data class MuhasabahEntry(
-    @DocumentId val id: String = "",
-    val userId: String = "",
+    val id: String = "",
     val dateKey: String = "",
     val timeWindow: String = TimeWindow.MALAM.name,
     val qalbScore: Long = 3L,
@@ -39,8 +27,8 @@ data class MuhasabahEntry(
     val triggerNote: String = "",
     val reframingNote: String = "",
     val gratitudeNote: String = "",
-    @ServerTimestamp val createdAt: Timestamp? = null,
-    @ServerTimestamp val updatedAt: Timestamp? = null
+    val createdAtMillis: Long = 0L,
+    val updatedAtMillis: Long = 0L
 ) {
     fun resolvedTimeWindow(): TimeWindow =
         enumValues<TimeWindow>().firstOrNull { it.name == timeWindow } ?: TimeWindow.MALAM
@@ -49,17 +37,14 @@ data class MuhasabahEntry(
         enumValues<HeartAilment>().firstOrNull { it.name == detectedAilment } ?: HeartAilment.TENANG
 }
 
-@Keep
-@IgnoreExtraProperties
 data class SakinahSession(
-    @DocumentId val id: String = "",
-    val userId: String = "",
+    val id: String = "",
     val protocolId: String = "",
     val durationSeconds: Long = 0L,
     val cyclesCompleted: Long = 0L,
     val preCalmScore: Long = 3L,
     val postCalmScore: Long = 4L,
-    @ServerTimestamp val createdAt: Timestamp? = null
+    val createdAtMillis: Long = 0L
 )
 
 enum class TimeWindow(val label: String, val subtitle: String) {

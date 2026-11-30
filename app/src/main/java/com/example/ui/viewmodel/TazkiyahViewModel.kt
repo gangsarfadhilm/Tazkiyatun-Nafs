@@ -13,7 +13,6 @@ import com.example.model.SakinahSession
 import com.example.model.TimeWindow
 import com.example.model.UiState
 import com.example.model.UserProfile
-import com.google.firebase.firestore.FirebaseFirestoreException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -56,9 +55,7 @@ data class MuhasabahFormState(
 )
 
 class TazkiyahViewModel(
-    private val repository: TazkiyahRepository,
-    private val currentUserId: String,
-    private val initialDisplayName: String
+    private val repository: TazkiyahRepository
 ) : ViewModel() {
 
     private val _selectedTab = MutableStateFlow(AppTab.HOME)
@@ -76,12 +73,12 @@ class TazkiyahViewModel(
     private val _snackbarMessage = MutableStateFlow<String?>(null)
     val snackbarMessage: StateFlow<String?> = _snackbarMessage.asStateFlow()
 
-    val userProfileState: StateFlow<UiState<UserProfile?>> = repository.observeUserProfile(currentUserId)
+    val userProfileState: StateFlow<UiState<UserProfile?>> = repository.observeUserProfile()
         .map<UserProfile?, UiState<UserProfile?>> { UiState.Success(it) }
         .catch { error ->
-            val root = unwrapFirestoreOrThrowCancellation(error)
-            Log.w(TAG, "Error observing user profile", root)
-            emit(UiState.Error(root.message ?: "Gagal memuat profil tazkiyah"))
+            if (error is CancellationException) throw error
+            Log.w(TAG, "Error observing user profile", error)
+            emit(UiState.Error(error.message ?: "Gagal memuat profil tazkiyah"))
         }
         .stateIn(
             scope = viewModelScope,
@@ -89,12 +86,12 @@ class TazkiyahViewModel(
             initialValue = UiState.Loading
         )
 
-    val entriesState: StateFlow<UiState<List<MuhasabahEntry>>> = repository.observeMuhasabahEntries(currentUserId)
+    val entriesState: StateFlow<UiState<List<MuhasabahEntry>>> = repository.observeMuhasabahEntries()
         .map<List<MuhasabahEntry>, UiState<List<MuhasabahEntry>>> { UiState.Success(it) }
         .catch { error ->
-            val root = unwrapFirestoreOrThrowCancellation(error)
-            Log.w(TAG, "Error observing muhasabah entries", root)
-            emit(UiState.Error(root.message ?: "Gagal memuat catatan muhasabah"))
+            if (error is CancellationException) throw error
+            Log.w(TAG, "Error observing muhasabah entries", error)
+            emit(UiState.Error(error.message ?: "Gagal memuat catatan muhasabah"))
         }
         .stateIn(
             scope = viewModelScope,
@@ -102,12 +99,12 @@ class TazkiyahViewModel(
             initialValue = UiState.Loading
         )
 
-    val sessionsState: StateFlow<UiState<List<SakinahSession>>> = repository.observeSakinahSessions(currentUserId)
+    val sessionsState: StateFlow<UiState<List<SakinahSession>>> = repository.observeSakinahSessions()
         .map<List<SakinahSession>, UiState<List<SakinahSession>>> { UiState.Success(it) }
         .catch { error ->
-            val root = unwrapFirestoreOrThrowCancellation(error)
-            Log.w(TAG, "Error observing sakinah sessions", root)
-            emit(UiState.Error(root.message ?: "Gagal memuat riwayat terapi sakinah"))
+            if (error is CancellationException) throw error
+            Log.w(TAG, "Error observing sakinah sessions", error)
+            emit(UiState.Error(error.message ?: "Gagal memuat riwayat terapi sakinah"))
         }
         .stateIn(
             scope = viewModelScope,
@@ -121,7 +118,7 @@ class TazkiyahViewModel(
 
     init {
         viewModelScope.launch {
-            repository.ensureUserProfile(currentUserId, initialDisplayName)
+            repository.ensureUserProfile()
         }
     }
 
@@ -203,7 +200,6 @@ class TazkiyahViewModel(
 
         viewModelScope.launch {
             val result = repository.saveMuhasabahEntry(
-                userId = currentUserId,
                 existingEntryId = current.editingEntryId,
                 dateKey = current.dateKey,
                 timeWindow = current.timeWindow,
@@ -212,8 +208,7 @@ class TazkiyahViewModel(
                 completedHabits = current.selectedHabits.toList(),
                 triggerNote = current.triggerNote,
                 reframingNote = current.reframingNote,
-                gratitudeNote = current.gratitudeNote,
-                fallbackDisplayName = initialDisplayName
+                gratitudeNote = current.gratitudeNote
             )
             _formState.update { it.copy(isSaving = false) }
             if (result.isSuccess) {
@@ -229,7 +224,7 @@ class TazkiyahViewModel(
                 }
                 _selectedTab.value = AppTab.HOME
             } else {
-                _snackbarMessage.value = "Gagal menyimpan muhasabah. Periksa koneksi Anda."
+                _snackbarMessage.value = "Gagal menyimpan catatan muhasabah."
             }
         }
     }
@@ -237,7 +232,7 @@ class TazkiyahViewModel(
     fun deleteEntry(entry: MuhasabahEntry) {
         _selectedDetailEntry.value = null
         viewModelScope.launch {
-            val result = repository.deleteMuhasabahEntry(currentUserId, entry.id)
+            val result = repository.deleteMuhasabahEntry(entry.id)
             _snackbarMessage.value = if (result.isSuccess) {
                 "Catatan muhasabah dihapus."
             } else {
@@ -263,7 +258,6 @@ class TazkiyahViewModel(
     ) {
         viewModelScope.launch {
             val result = repository.recordSakinahSession(
-                userId = currentUserId,
                 protocolId = protocol.id,
                 durationSeconds = durationSeconds,
                 cyclesCompleted = cyclesCompleted,
@@ -274,30 +268,33 @@ class TazkiyahViewModel(
             _snackbarMessage.value = if (result.isSuccess) {
                 "Sesi ${protocol.title} selesai dan tercatat."
             } else {
-                "Sesi selesai, namun gagal sinkron ke cloud."
+                "Sesi selesai, namun gagal menyimpan riwayat."
             }
         }
     }
 
     fun updateDailyGoal(newGoal: Long) {
         viewModelScope.launch {
-            val result = repository.updateDailyGoal(currentUserId, newGoal)
+            val result = repository.updateDailyGoal(newGoal)
             if (result.isFailure) {
                 _snackbarMessage.value = "Gagal memperbarui target harian."
             }
         }
     }
 
-    fun clearSnackbar() {
-        _snackbarMessage.value = null
+    fun updateDisplayName(newName: String) {
+        viewModelScope.launch {
+            val result = repository.updateDisplayName(newName)
+            _snackbarMessage.value = if (result.isSuccess) {
+                "Nama panggilan berhasil disimpan."
+            } else {
+                "Gagal menyimpan nama panggilan."
+            }
+        }
     }
 
-    private fun unwrapFirestoreOrThrowCancellation(error: Throwable): Throwable {
-        val firestoreError = generateSequence(error) { it.cause }
-            .filterIsInstance<FirebaseFirestoreException>()
-            .firstOrNull()
-        if (firestoreError == null && error is CancellationException) throw error
-        return firestoreError ?: error
+    fun clearSnackbar() {
+        _snackbarMessage.value = null
     }
 
     private companion object {
