@@ -19,16 +19,11 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Check Gradle wrapper and build Debug APK
-        run: |
-          ls -la
-          if [ -f "./gradlew" ]; then
-            chmod +x ./gradlew
-            ./gradlew assembleDebug --stacktrace
-          else
-            echo "gradlew tidak ditemukan di root repository"
-            exit 1
-          fi
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Assemble Debug APK
+        run: gradle assembleDebug --stacktrace
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
