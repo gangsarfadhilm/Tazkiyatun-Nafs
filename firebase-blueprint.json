@@ -1,0 +1,182 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Profil konsistensi tazkiyatun nafs dan target amalan harian milik pengguna.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID pengguna terautentikasi."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Nama tampilan pengguna."
+        },
+        "dailyGoalCount": {
+          "type": "integer",
+          "description": "Target jumlah amalan neuro-spiritual harian (1-10)."
+        },
+        "currentStreak": {
+          "type": "integer",
+          "description": "Jumlah hari berturut-turut melakukan muhasabah."
+        },
+        "longestStreak": {
+          "type": "integer",
+          "description": "Rekor hari istiqomah terpanjang."
+        },
+        "lastCheckInDate": {
+          "type": "string",
+          "description": "Tanggal evaluasi terakhir dalam format YYYY-MM-DD atau string kosong."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp saat profil dibuat (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp pembaruan terakhir (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "dailyGoalCount",
+        "currentStreak",
+        "longestStreak",
+        "lastCheckInDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MuhasabahEntry": {
+      "title": "MuhasabahEntry",
+      "description": "Catatan evaluasi diri harian berbasis syariat, psikologi Islam, dan neuroscience.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID pemilik catatan."
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "Tanggal catatan dalam format YYYY-MM-DD."
+        },
+        "timeWindow": {
+          "type": "string",
+          "enum": ["PAGI", "SIANG", "MALAM"],
+          "description": "Waktu evaluasi diri."
+        },
+        "qalbScore": {
+          "type": "integer",
+          "description": "Skor ketenangan hati 1 (sangat gelisah) sampai 5 (qalbun salim)."
+        },
+        "detectedAilment": {
+          "type": "string",
+          "enum": ["TENANG", "GHADHAB", "QALAQ", "HASAD", "RIYA", "KIBR", "GHAFLAH"],
+          "description": "Kondisi atau penyakit hati yang terdeteksi saat muhasabah."
+        },
+        "completedHabits": {
+          "type": "array",
+          "description": "Daftar ID amalan neuro-spiritual yang dilaksanakan hari ini (maksimal 10)."
+        },
+        "triggerNote": {
+          "type": "string",
+          "description": "Catatan pemicu emosi atau ujian hari ini (maks 500 karakter)."
+        },
+        "reframingNote": {
+          "type": "string",
+          "description": "Reframing tauhid dan kesadaran kognitif (maks 500 karakter)."
+        },
+        "gratitudeNote": {
+          "type": "string",
+          "description": "Catatan syukur untuk neuroplastisitas positif (maks 500 karakter)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp pembuatan (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp pembaruan (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "dateKey",
+        "timeWindow",
+        "qalbScore",
+        "detectedAilment",
+        "completedHabits",
+        "triggerNote",
+        "reframingNote",
+        "gratitudeNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SakinahSession": {
+      "title": "SakinahSession",
+      "description": "Riwayat sesi terapi napas vagal dan dzikir terpandu.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID pemilik sesi."
+        },
+        "protocolId": {
+          "type": "string",
+          "description": "ID protokol terapi sakinah."
+        },
+        "durationSeconds": {
+          "type": "integer",
+          "description": "Durasi sesi dalam detik (5-3600)."
+        },
+        "cyclesCompleted": {
+          "type": "integer",
+          "description": "Jumlah siklus napas dan dzikir yang diselesaikan (1-100)."
+        },
+        "preCalmScore": {
+          "type": "integer",
+          "description": "Skor ketenangan sebelum sesi (1-5)."
+        },
+        "postCalmScore": {
+          "type": "integer",
+          "description": "Skor ketenangan sesudah sesi (1-5)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp pencatatan sesi (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "protocolId",
+        "durationSeconds",
+        "cyclesCompleted",
+        "preCalmScore",
+        "postCalmScore",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Profil konsistensi tazkiyah milik masing-masing pengguna."
+    },
+    "/users/{userId}/muhasabah_entries/{entryId}": {
+      "schema": { "$ref": "#/entities/MuhasabahEntry" },
+      "description": "Subkoleksi entri evaluasi diri harian milik pengguna."
+    },
+    "/users/{userId}/sakinah_sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/SakinahSession" },
+      "description": "Subkoleksi riwayat sesi latihan napas vagal dan dzikir sakinah."
+    }
+  }
+}

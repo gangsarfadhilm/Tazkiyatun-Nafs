@@ -1,0 +1,156 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateKey(val) {
+      return val is string && val.size() == 10 && val.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() <= 80 &&
+             data.dailyGoalCount is int && data.dailyGoalCount >= 1 && data.dailyGoalCount <= 10 &&
+             data.currentStreak is int && data.currentStreak >= 0 && data.currentStreak <= 10000 &&
+             data.longestStreak is int && data.longestStreak >= 0 && data.longestStreak <= 10000 &&
+             data.lastCheckInDate is string && (data.lastCheckInDate.size() == 0 || isValidDateKey(data.lastCheckInDate)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidMuhasabahEntry(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             isValidDateKey(data.dateKey) &&
+             data.timeWindow in ['PAGI', 'SIANG', 'MALAM'] &&
+             data.qalbScore is int && data.qalbScore >= 1 && data.qalbScore <= 5 &&
+             data.detectedAilment in ['TENANG', 'GHADHAB', 'QALAQ', 'HASAD', 'RIYA', 'KIBR', 'GHAFLAH'] &&
+             data.completedHabits is list && data.completedHabits.size() <= 10 &&
+             (data.completedHabits.size() == 0 || data.completedHabits[0] is string) &&
+             data.triggerNote is string && data.triggerNote.size() <= 500 &&
+             data.reframingNote is string && data.reframingNote.size() <= 500 &&
+             data.gratitudeNote is string && data.gratitudeNote.size() <= 500 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSakinahSession(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.protocolId is string && data.protocolId.size() >= 1 && data.protocolId.size() <= 60 &&
+             data.durationSeconds is int && data.durationSeconds >= 5 && data.durationSeconds <= 3600 &&
+             data.cyclesCompleted is int && data.cyclesCompleted >= 1 && data.cyclesCompleted <= 100 &&
+             data.preCalmScore is int && data.preCalmScore >= 1 && data.preCalmScore <= 5 &&
+             data.postCalmScore is int && data.postCalmScore >= 1 && data.postCalmScore <= 5 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'dailyGoalCount',
+                         'currentStreak', 'longestStreak', 'lastCheckInDate',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'dailyGoalCount',
+                         'currentStreak', 'longestStreak', 'lastCheckInDate',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidUserProfile(incoming()) &&
+                       isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'dailyGoalCount', 'currentStreak',
+                         'longestStreak', 'lastCheckInDate', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /muhasabah_entries/{entryId} {
+        allow get: if isOwner(userId) && isValidId(entryId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(entryId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'userId', 'dateKey', 'timeWindow', 'qalbScore',
+                           'detectedAilment', 'completedHabits', 'triggerNote',
+                           'reframingNote', 'gratitudeNote', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'dateKey', 'timeWindow', 'qalbScore',
+                           'detectedAilment', 'completedHabits', 'triggerNote',
+                           'reframingNote', 'gratitudeNote', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidMuhasabahEntry(incoming());
+
+        allow update: if isSignedIn() &&
+                         isValidMuhasabahEntry(incoming()) &&
+                         isOwner(userId) &&
+                         isValidId(entryId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'dateKey', 'timeWindow', 'qalbScore', 'detectedAilment',
+                           'completedHabits', 'triggerNote', 'reframingNote',
+                           'gratitudeNote', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(entryId);
+      }
+
+      match /sakinah_sessions/{sessionId} {
+        allow get: if isOwner(userId) && isValidId(sessionId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(sessionId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'userId', 'protocolId', 'durationSeconds',
+                           'cyclesCompleted', 'preCalmScore', 'postCalmScore', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'protocolId', 'durationSeconds',
+                           'cyclesCompleted', 'preCalmScore', 'postCalmScore', 'createdAt'
+                         ]) &&
+                         isValidSakinahSession(incoming());
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(sessionId);
+      }
+    }
+  }
+}

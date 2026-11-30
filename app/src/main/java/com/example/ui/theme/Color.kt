@@ -1,0 +1,66 @@
+package com.example.ui.theme
+
+import androidx.compose.ui.graphics.Color
+
+// Light Sanctuary Palette (Sakinah Parchment, Deep Emerald & Antique Gold)
+val EmeraldPrimary = Color(0xFF0F4C3A)
+val EmeraldOnPrimary = Color(0xFFFFFFFF)
+val EmeraldPrimaryContainer = Color(0xFFCDE9DD)
+val EmeraldOnPrimaryContainer = Color(0xFF06291E)
+
+val GoldSecondary = Color(0xFF8F6C24)
+val GoldOnSecondary = Color(0xFFFFFFFF)
+val GoldSecondaryContainer = Color(0xFFF6E7C3)
+val GoldOnSecondaryContainer = Color(0xFF2D2004)
+
+val TealTertiary = Color(0xFF285B68)
+val TealOnTertiary = Color(0xFFFFFFFF)
+val TealTertiaryContainer = Color(0xFFCBE7F0)
+val TealOnTertiaryContainer = Color(0xFF0A2730)
+
+val ParchmentBackground = Color(0xFFFAF7F0)
+val ParchmentOnBackground = Color(0xFF1A1F1C)
+val ParchmentSurface = Color(0xFFFAF7F0)
+val ParchmentOnSurface = Color(0xFF1A1F1C)
+val ParchmentSurfaceVariant = Color(0xFFEAE5D8)
+val ParchmentOnSurfaceVariant = Color(0xFF474E49)
+val ParchmentSurfaceContainerLowest = Color(0xFFFFFFFF)
+val ParchmentSurfaceContainerLow = Color(0xFFF4EFE4)
+val ParchmentSurfaceContainer = Color(0xFFEEE8DA)
+val ParchmentSurfaceContainerHigh = Color(0xFFE7E0D0)
+val ParchmentOutline = Color(0xFF777E78)
+val ParchmentOutlineVariant = Color(0xFFC7C9BF)
+
+val SanctuaryError = Color(0xFFB3261E)
+val SanctuaryOnError = Color(0xFFFFFFFF)
+val SanctuaryErrorContainer = Color(0xFFF9DEDC)
+val SanctuaryOnErrorContainer = Color(0xFF410E0B)
+
+// Dark Sanctuary Palette (Tahajjud Night Emerald & Moonlight Gold)
+val DarkEmeraldPrimary = Color(0xFF82D9B8)
+val DarkEmeraldOnPrimary = Color(0xFF003828)
+val DarkEmeraldPrimaryContainer = Color(0xFF0B513D)
+val DarkEmeraldOnPrimaryContainer = Color(0xFFA7F5D4)
+
+val DarkGoldSecondary = Color(0xFFE5C478)
+val DarkGoldOnSecondary = Color(0xFF3E2D00)
+val DarkGoldSecondaryContainer = Color(0xFF5A4409)
+val DarkGoldOnSecondaryContainer = Color(0xFFFFE09B)
+
+val DarkTealTertiary = Color(0xFF93CFE0)
+val DarkTealOnTertiary = Color(0xFF003542)
+val DarkTealTertiaryContainer = Color(0xFF174D5C)
+val DarkTealOnTertiaryContainer = Color(0xFFBFEBF7)
+
+val NightBackground = Color(0xFF0B1612)
+val NightOnBackground = Color(0xFFE5EAE5)
+val NightSurface = Color(0xFF0B1612)
+val NightOnSurface = Color(0xFFE5EAE5)
+val NightSurfaceVariant = Color(0xFF28352F)
+val NightOnSurfaceVariant = Color(0xFFBCC7C0)
+val NightSurfaceContainerLowest = Color(0xFF07100D)
+val NightSurfaceContainerLow = Color(0xFF111F19)
+val NightSurfaceContainer = Color(0xFF15251E)
+val NightSurfaceContainerHigh = Color(0xFF1E3028)
+val NightOutline = Color(0xFF85918A)
+val NightOutlineVariant = Color(0xFF3C4A43)
