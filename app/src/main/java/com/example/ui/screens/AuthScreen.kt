@@ -47,7 +47,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.credentials.CredentialManager
 import com.example.R
-import com.example.auth.onGoogleSignInClicked
+// import com.example.auth.onGoogleSignInClicked
 
 @Composable
 fun AuthScreen(
