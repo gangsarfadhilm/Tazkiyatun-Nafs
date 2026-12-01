@@ -1,3 +1,4 @@
+/* 
 package com.example.auth
 
 import android.app.Activity
@@ -143,3 +144,5 @@ fun signOutUser(
         }
     }
 }
+
+*/
